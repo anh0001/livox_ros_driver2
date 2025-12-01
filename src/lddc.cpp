@@ -286,7 +286,7 @@ void Lddc::InitPointcloud2MsgHeader(PointCloud2& cloud) {
   cloud.header.frame_id.assign(frame_id_);
   cloud.height = 1;
   cloud.width = 0;
-  cloud.fields.resize(7);
+  cloud.fields.resize(8);
   cloud.fields[0].offset = 0;
   cloud.fields[0].name = "x";
   cloud.fields[0].count = 1;
@@ -304,17 +304,21 @@ void Lddc::InitPointcloud2MsgHeader(PointCloud2& cloud) {
   cloud.fields[3].count = 1;
   cloud.fields[3].datatype = PointField::FLOAT32;
   cloud.fields[4].offset = 16;
-  cloud.fields[4].name = "tag";
+  cloud.fields[4].name = "ring";
   cloud.fields[4].count = 1;
-  cloud.fields[4].datatype = PointField::UINT8;
-  cloud.fields[5].offset = 17;
-  cloud.fields[5].name = "line";
+  cloud.fields[4].datatype = PointField::UINT16;
+  cloud.fields[5].offset = 18;
+  cloud.fields[5].name = "tag";
   cloud.fields[5].count = 1;
   cloud.fields[5].datatype = PointField::UINT8;
-  cloud.fields[6].offset = 18;
-  cloud.fields[6].name = "timestamp";
+  cloud.fields[6].offset = 19;
+  cloud.fields[6].name = "line";
   cloud.fields[6].count = 1;
-  cloud.fields[6].datatype = PointField::FLOAT64;
+  cloud.fields[6].datatype = PointField::UINT8;
+  cloud.fields[7].offset = 20;
+  cloud.fields[7].name = "timestamp";
+  cloud.fields[7].count = 1;
+  cloud.fields[7].datatype = PointField::FLOAT64;
   cloud.point_step = sizeof(LivoxPointXyzrtlt);
 }
 
@@ -340,12 +344,14 @@ void Lddc::InitPointcloud2Msg(const StoragePacket& pkg, PointCloud2& cloud, uint
   #endif
 
   std::vector<LivoxPointXyzrtlt> points;
+  points.reserve(pkg.points_num);
   for (size_t i = 0; i < pkg.points_num; ++i) {
     LivoxPointXyzrtlt point;
     point.x = pkg.points[i].x;
     point.y = pkg.points[i].y;
     point.z = pkg.points[i].z;
     point.reflectivity = pkg.points[i].intensity;
+    point.ring = static_cast<uint16_t>(pkg.points[i].line);
     point.tag = pkg.points[i].tag;
     point.line = pkg.points[i].line;
     point.timestamp = static_cast<double>(pkg.points[i].offset_time);

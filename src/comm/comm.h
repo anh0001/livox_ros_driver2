@@ -152,6 +152,7 @@ typedef struct {
   float y;            /**< Y axis, Unit:m */
   float z;            /**< Z axis, Unit:m */
   float reflectivity; /**< Reflectivity   */
+  uint16_t ring;      /**< Ring id        */
   uint8_t tag;        /**< Livox point tag   */
   uint8_t line;       /**< Laser line id     */
   double timestamp;   /**< Timestamp of point*/

@@ -12,6 +12,7 @@ This repository carries a small divergence from the upstream Livox release:
 
 - `src/livox_ros_driver2/src/lddc.cpp` now treats `xfer_format = 4` (publish both PointCloud2 and Livox CustomMsg) the same as `xfer_format = 0` when creating ROS 2 publishers. This prevents a nullptr publisher when the driver is instructed to output both message types simultaneously, letting `/livox/lidar` (PointCloud2) and `/livox/lidar_custom` (Livox CustomMsg) coexist without crashes.
 - `src/livox_ros_driver2/src/lddc.cpp` also publishes `/livox/imu_custom`, where linear acceleration values are multiplied by 9.80665 to expose SI units alongside the original Livox measurements.
+- `src/livox_ros_driver2/src/lddc.cpp` & `src/livox_ros_driver2/src/comm/comm.h` add a Velodyne-style `ring` field (uint16) to every PointCloud2 sample so libraries such as LIO-SAM can consume `/livox/lidar` directly, whether `xfer_format` is set to 0 or 4.
 
 All other behaviour remains identical to the official [Livox-SDK/livox_ros_driver2](https://github.com/Livox-SDK/livox_ros_driver2) release.
 
@@ -157,6 +158,7 @@ float32 x               # X axis, unit:m
 float32 y               # Y axis, unit:m
 float32 z               # Z axis, unit:m
 float32 intensity       # the value is reflectivity, 0.0~255.0
+uint16 ring             # ring/layer id derived from the Livox line number
 uint8   tag             # livox tag
 uint8   line            # laser number in lidar
 float64 timestamp       # Timestamp of point
