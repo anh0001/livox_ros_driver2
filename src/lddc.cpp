@@ -340,7 +340,11 @@ void Lddc::InitPointcloud2Msg(const StoragePacket& pkg, PointCloud2& cloud, uint
   #ifdef BUILDING_ROS1
       cloud.header.stamp = ros::Time( timestamp / 1000000000.0);
   #elif defined BUILDING_ROS2
-      cloud.header.stamp = rclcpp::Time(timestamp);
+      // sync-ros-time: stamp with ROS system time at publish to avoid drift
+      // between Mid-360 internal clock and Jetson wall clock when no PTP/GPS
+      // sync is available. Per-point offset_time still encodes relative scan
+      // timing, so FASTLIO2 deskewing remains correct.
+      cloud.header.stamp = rclcpp::Clock(RCL_SYSTEM_TIME).now();
   #endif
 
   std::vector<LivoxPointXyzrtlt> points;
@@ -401,7 +405,9 @@ void Lddc::InitCustomMsg(CustomMsg& livox_msg, const StoragePacket& pkg, uint8_t
 #ifdef BUILDING_ROS1
   livox_msg.header.stamp = ros::Time(timestamp / 1000000000.0);
 #elif defined BUILDING_ROS2
-  livox_msg.header.stamp = rclcpp::Time(timestamp);
+  // sync-ros-time: see comment in InitPointcloud2Msg above. timebase still
+  // carries the lidar-internal base time for downstream consumers.
+  livox_msg.header.stamp = rclcpp::Clock(RCL_SYSTEM_TIME).now();
 #endif
 
   livox_msg.point_num = pkg.points_num;
@@ -544,7 +550,9 @@ void Lddc::InitImuMsg(const ImuData& imu_data, ImuMsg& imu_msg, uint64_t& timest
 #ifdef BUILDING_ROS1
   imu_msg.header.stamp = ros::Time(timestamp / 1000000000.0);  // to ros time stamp
 #elif defined BUILDING_ROS2
-  imu_msg.header.stamp = rclcpp::Time(timestamp);  // to ros time stamp
+  // sync-ros-time: see InitPointcloud2Msg above. IMU and PointCloud2 must use
+  // the same clock source so FASTLIO2's IMU-LiDAR fusion stays consistent.
+  imu_msg.header.stamp = rclcpp::Clock(RCL_SYSTEM_TIME).now();  // ROS system time
 #endif
 
   imu_msg.angular_velocity.x = imu_data.gyro_x;
